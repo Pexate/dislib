@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "material-symbols/outlined.css" layer(components);
 
 @theme {
   --spacing: 60px;
