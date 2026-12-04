@@ -4,4 +4,4 @@
     console.log(theme.current);
 </script>
 
-<Navbar loggedIn={true} />
+<Navbar loggedIn={false} />

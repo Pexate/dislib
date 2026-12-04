@@ -15,7 +15,7 @@
 }
 
 /* Dark palette */
-.dark {
+:root.dark {
   color-scheme: dark;
   --page: black;
   --content: white;
