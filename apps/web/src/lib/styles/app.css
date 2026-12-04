@@ -35,3 +35,7 @@ body {
     background-color: var(--page);
     color: var(--content);
 }
+
+.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 250, "GRAD" 0, "opsz" 24;
+}
