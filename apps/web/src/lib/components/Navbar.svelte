@@ -4,12 +4,14 @@
     let { loggedIn = false } = $props();
 </script>
 
-<nav class="flex h-1 w-full items-center gap-0.5 border-b border-border bg-page px-0.5">
+<nav class="relative flex h-1 w-full items-center gap-0.5 border-b border-border bg-page px-0.5 after:pointer-events-none">
     <a href="/" class="flex h-full size-0.75 shrink-0 items-center">
         <img src="/temp/logo.png" alt="Logo" class="h-full w-auto object-contain" />
     </a>
 
-    <Search />
+    <div class="flex h-full flex-1 justify-center">
+        <Search height="h-full" sides="border-x" class="max-w-xl" />
+    </div>
     
     {#if loggedIn}
         <button
@@ -22,7 +24,7 @@
     {:else}
         <button
             type="button"
-            class="h-1 shrink-0 border border-border bg-page px-0.25 text-content"
+            class="h-full shrink-0 border-x border-border bg-page px-0.25 text-content"
         >
             Log in
         </button>
