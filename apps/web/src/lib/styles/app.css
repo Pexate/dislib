@@ -2,33 +2,36 @@
 @import "material-symbols/outlined.css" layer(components);
 
 @theme {
-  --spacing: 60px;
+    --spacing: 60px;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* Light palette */
 :root {
-  --page: white;
-  --content: black;
-  --border: black;
+    --page: white;
+    --content: black;
+    --border: #747474;
+    --muted: #747474;
 }
 
 /* Dark palette */
 :root.dark {
-  color-scheme: dark;
-  --page: black;
-  --content: white;
-  --border: white;
+    color-scheme: dark;
+    --page: black;
+    --content: white;
+    --border: #747474;
+    --muted: #747474;
 }
 
 @theme inline {
-  --color-page: var(--page);
-  --color-content: var(--content);
-  --color-border: var(--border);
+    --color-page: var(--page);
+    --color-content: var(--content);
+    --color-border: var(--border);
+    --color-muted: var(--muted);
 }
 
 body {
-  background-color: var(--page);
-  color: var(--content);
+    background-color: var(--page);
+    color: var(--content);
 }
