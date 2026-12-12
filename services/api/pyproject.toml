@@ -5,8 +5,17 @@ requires-python = ">=3.11"
 description = "FastAPI server exposing recommendation endpoints"
 dependencies = [
     "fastapi>=0.115",
+    "sqlalchemy[asyncio]>=2.0",
     "uvicorn[standard]>=0.30",
-    "ml-pipeline",
+    "asyncpg>=0.29",
+    "pydantic-settings>=2.6",
+    "python-dotenv>=1.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "pytest>=8.0",
 ]
 
 [build-system]

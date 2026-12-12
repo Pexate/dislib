@@ -7,7 +7,7 @@ import discogs_client
 import time
 import json
 import os
-import re
+import unicodedata
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -27,7 +27,8 @@ d = discogs_client.Client("dislib/0.1", user_token=USER_TOKEN)
 
 def _normalize_name(name):
     """Normalize names for case- and punctuation-insensitive comparisons."""
-    return re.sub(r"[^a-z0-9]", "", name.casefold())
+    normalized = unicodedata.normalize("NFKC", name).casefold()
+    return "".join(character for character in normalized if character.isalnum())
 
 def search_artist(name, limit=5):
     """Search for an artist by name."""
@@ -71,6 +72,49 @@ def get_release_details(release_id):
         "labels": [l.name for l in (release.labels or [])],
         "country": getattr(release, "country", None),
     }
+
+
+def get_album_details(release_id):
+    """Fetch Discogs release metadata, including its tracklist."""
+    release = d.release(release_id)
+    return {
+        "source": "discogs",
+        "id": release_id,
+        "title": release.title,
+        "artists": [
+            {"id": artist.id, "name": artist.name}
+            for artist in (release.artists or [])
+        ],
+        "year": getattr(release, "year", None),
+        "genres": list(release.genres or []),
+        "styles": list(release.styles or []),
+        "labels": [label.name for label in (release.labels or [])],
+        "country": getattr(release, "country", None),
+        "tracklist": [
+            {
+                "position": track.position,
+                "title": track.title,
+                "duration": track.duration,
+            }
+            for track in (release.tracklist or [])
+        ],
+    }
+
+
+def fetch_album_full(artist_name, album_title):
+    """Fetch the exact Discogs release matching an artist and album title."""
+    results = d.search(album_title, type="release", artist=artist_name)
+    candidates = list(results.page(0))
+    for candidate in candidates[:10]:
+        details = get_album_details(candidate.id)
+        if _normalize_name(details["title"]) != _normalize_name(album_title):
+            continue
+        if any(
+            _normalize_name(artist["name"]) == _normalize_name(artist_name)
+            for artist in details["artists"]
+        ):
+            return details
+    return None
 
 
 def _release_belongs_to_artist(details, artist_id):

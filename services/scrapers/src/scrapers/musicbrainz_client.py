@@ -5,6 +5,7 @@ MusicBrainz metadata fetcher.
 import musicbrainzngs as mb
 import time
 import json
+import unicodedata
 
 
 # --- Setup -------------------------------------------------------------
@@ -125,6 +126,74 @@ def fetch_artist_full(artist_name, include_release_tags=True, max_release_groups
         "artist_tags": artist_tags["tags"],
         "release_groups": release_data,
     }
+
+
+def _normalize_title(value):
+    normalized = unicodedata.normalize("NFKC", value).casefold()
+    return "".join(character for character in normalized if character.isalnum())
+
+
+def fetch_album_full(artist_name, album_title):
+    """Fetch MusicBrainz release-group metadata for an exact album title."""
+    time.sleep(1)
+    result = mb.search_release_groups(
+        releasegroup=album_title, artist=artist_name, limit=5
+    )
+    groups = result.get("release-group-list", [])
+    group = next(
+        (
+            candidate
+            for candidate in groups
+            if _normalize_title(candidate.get("title", ""))
+            == _normalize_title(album_title)
+        ),
+        None,
+    )
+    if group is None:
+        return None
+
+    time.sleep(1)
+    tags = get_release_group_tags(group["id"])["tags"]
+    return {
+        "source": "musicbrainz",
+        "mbid": group["id"],
+        "title": group.get("title"),
+        "date": group.get("first-release-date"),
+        "primary_type": group.get("primary-type"),
+        "tags": tags,
+    }
+
+
+def fetch_track_full(artist_name, track_title, album_title):
+    """Fetch MusicBrainz recording metadata for a track on the given album."""
+    time.sleep(1)
+    result = mb.search_recordings(
+        recording=track_title,
+        artist=artist_name,
+        release=album_title,
+        limit=5,
+    )
+    recordings = result.get("recording-list", [])
+    recording = next(
+        (
+            candidate
+            for candidate in recordings
+            if _normalize_title(candidate.get("title", ""))
+            == _normalize_title(track_title)
+        ),
+        None,
+    )
+    if recording is None:
+        return None
+
+    return {
+        "source": "musicbrainz",
+        "mbid": recording["id"],
+        "title": recording.get("title"),
+        "length_ms": recording.get("length"),
+        "first_release_date": recording.get("first-release-date"),
+    }
+
 
 def enrich_release_groups_with_tags(release_groups, max_release_groups=30):
     """

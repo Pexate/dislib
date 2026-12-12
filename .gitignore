@@ -13,6 +13,7 @@ dist/
 # Data / secrets
 data/raw_metadata/*.json
 data/processed/*
+data/audio/*
 .env
 *.faiss
 *.index

@@ -98,6 +98,24 @@ def get_track_tags(artist_name, track_name, min_weight=10):
     ]
 
 
+def fetch_album_full(artist_name, album_name):
+    """Fetch Last.fm tags for one album."""
+    return {
+        "source": "lastfm",
+        "title": album_name,
+        "tags": get_album_tags(artist_name, album_name),
+    }
+
+
+def fetch_track_full(artist_name, track_name):
+    """Fetch Last.fm tags for one track."""
+    return {
+        "source": "lastfm",
+        "title": track_name,
+        "tags": get_track_tags(artist_name, track_name),
+    }
+
+
 def get_similar_artists(artist_name, limit=15):
     """
     Fetch similar artists

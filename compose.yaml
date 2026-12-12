@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dislib}
+      POSTGRES_USER: ${POSTGRES_USER:-dislib}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dislib}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dislib} -d ${POSTGRES_DB:-dislib}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  tailscale:
+    image: tailscale/tailscale:stable
+    hostname: ${TAILSCALE_HOSTNAME:-dislib-api}
+    environment:
+      TS_AUTHKEY: ${TAILSCALE_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+    volumes:
+      - tailscale_state:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    network_mode: service:tailscale
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-dislib}:${POSTGRES_PASSWORD:-dislib}@postgres:5432/${POSTGRES_DB:-dislib}
+      AUDIO_DIR: /app/data/audio
+    volumes:
+      - ./data/audio:/app/data/audio:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      tailscale:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  tailscale_state:
